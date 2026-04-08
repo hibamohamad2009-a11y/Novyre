@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVYRA</title>
+
+<style>
+
+body{
+    font-family:'Segoe UI';
+    margin:0;
+    direction:rtl;
+    background:#f4f8fb;
+    transition:0.3s;
+    padding-top:50px;
+}
+
+/* ================= ACCESSIBILITY ================= */
+#accessBar{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    background:#111;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:8px;
+    z-index:10000;
+    box-shadow:0 2px 10px rgba(0,0,0,0.3);
+}
+
+#accessBar button{
+    background:#fff;
+    color:#000;
+    border:none;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* ================= LOGIN ================= */
+.centerScreen{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.authCard{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    text-align:center;
+    width:320px;
+}
+
+input, select, textarea{
+    width:90%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:8px;
+    background:#00a8cc;
+    color:white;
+    cursor:pointer;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+nav{
+    background:#00a8cc;
+    padding:15px;
+    text-align:center;
+    color:white;
+}
+
+nav button{
+    margin:5px;
+    background:white;
+    color:black;
+}
+
+.hero{
+    text-align:center;
+    padding:25px;
+    background:linear-gradient(135deg,#00a8cc,#2ec4b6);
+    color:white;
+}
+
+.page{display:none;padding:20px;}
+.active{display:block;}
+
+.card{
+    background:white;
+    padding:20px;
+    margin:15px;
+    border-radius:15px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+.grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+/* ================= DARK MODE ================= */
+.darkMode{
+    background:#111 !important;
+    color:white !important;
+}
+
+.darkMode .card{
+    background:#222 !important;
+    color:white !important;
+}
+
+.darkMode nav{
+    background:#000 !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= ACCESSIBILITY ================= -->
+<div id="accessBar">
+    <button onclick="fontUp()">A+</button>
+    <button onclick="fontDown()">A-</button>
+    <button onclick="toggleDark()">🌙</button>
+    <button onclick="speakPage()">🔊</button>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginPage" class="centerScreen">
+    <div class="authCard">
+        <h2>تسجيل الدخول</h2>
+        <input id="loginUser" placeholder="اسم المستخدم">
+        <input id="loginPass" type="password" placeholder="كلمة المرور">
+
+        <button onclick="login()">دخول</button>
+        <button onclick="enterAsGuest()" style="background:#2ec4b6;">دخول كزائر</button>
+
+        <p>ما عندك حساب؟ <a href="#" onclick="showSignup()">إنشاء حساب</a></p>
+    </div>
+</div>
+
+<!-- ================= SIGNUP ================= -->
+<div id="signupPage" class="centerScreen" style="display:none;">
+    <div class="authCard">
+        <h2>إنشاء حساب</h2>
+        <input id="signupUser">
+        <input id="signupPass" type="password">
+        <input id="signupAge" type="number">
+
+        <button onclick="signup()">إنشاء حساب</button>
+        <p><a href="#" onclick="showLogin()">رجوع</a></p>
+    </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" style="display:none;">
+
+<nav>
+👤 <span id="username">زائر</span>
+<br>
+<button onclick="showPage('home')">الرئيسية</button>
+<button onclick="showPage('features')">الميزات</button>
+<button onclick="showPage('notes')">الملاحظات</button>
+<button onclick="showPage('support')">الدعم</button>
+<button onclick="showPage('rating')">التقييم</button>
+<button onclick="logout()">خروج</button>
+</nav>
+
+<div class="hero">
+    <h1>NOVYRA</h1>
+    <p>إدارة الموارد الطبية</p>
+</div>
+
+<!-- ================= HOME ================= -->
+<div id="home" class="page active">
+
+<div class="card">
+    <h3>➕ إضافة طلب / فائض</h3>
+    <input id="name" placeholder="اسم المؤسسة"><br><br>
+
+    <select id="type">
+        <option>فائض</option>
+        <option>حاجة</option>
+    </select><br><br>
+
+    <input id="item" placeholder="المورد"><br><br>
+
+    <button onclick="addData()">إرسال</button>
+</div>
+
+<div class="card">
+    <h3>📊 الإحصائيات</h3>
+    <p id="stats">فائض: 0 | حاجة: 0</p>
+
+    <button onclick="filterData('all')">الكل</button>
+    <button onclick="filterData('فائض')">فائض</button>
+    <button onclick="filterData('حاجة')">حاجة</button>
+</div>
+
+<div id="dataList" class="grid"></div>
+
+</div>
+
+<!-- ================= FEATURES ================= -->
+<div id="features" class="page">
+    <div class="card">💡 ذكاء في توزيع الموارد الطبية بشكل فوري</div>
+    <div class="card">🏥 ربط مباشر بين المؤسسات الصحية</div>
+    <div class="card">📊 تحليل الطلبات والفائض بشكل تلقائي</div>
+    <div class="card">⚡ سرعة في إرسال واستقبال الطلبات</div>
+    <div class="card">🔒 حماية البيانات وتشفير المعلومات</div>
+</div>
+
+<!-- ================= NOTES ================= -->
+<div id="notes" class="page">
+    <div class="card">✔ تحسين سرعة النظام واستجابة الطلبات</div>
+    <div class="card">✔ تطوير واجهة الاستخدام لتكون أسهل</div>
+    <div class="card">✔ تقليل الأخطاء أثناء إدخال البيانات</div>
+    <div class="card">✔ تحسين تجربة المستخدم بشكل عام</div>
+</div>
+
+<!-- ================= SUPPORT ================= -->
+<div id="support" class="page">
+    <div class="card">📧 البريد الإلكتروني: support@novyra.com</div>
+    <div class="card">📞 رقم الدعم: 0790000000</div>
+    <div class="card">💬 دعم مباشر قريباً</div>
+    <div class="card">🕒 الرد خلال 24 ساعة</div>
+</div>
+
+<!-- ================= RATING ================= -->
+<div id="rating" class="page">
+
+<div class="card">
+    <h3>⭐ تقييم النظام</h3>
+
+    <label>اختر التقييم:</label><br>
+    <select id="rateValue">
+        <option>⭐</option>
+        <option>⭐⭐</option>
+        <option>⭐⭐⭐</option>
+        <option>⭐⭐⭐⭐</option>
+        <option>⭐⭐⭐⭐⭐</option>
+    </select>
+
+    <br><br>
+
+    <textarea id="rateMessage" placeholder="اكتب ملاحظتك..." rows="4"></textarea>
+
+    <br>
+
+    <button onclick="sendRating()">إرسال التقييم</button>
+
+    <p id="rateResult"></p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ================= ACCESSIBILITY ================= */
+
+let fontSize = 16;
+
+function fontUp(){
+    fontSize += 2;
+    document.body.style.fontSize = fontSize + "px";
+}
+
+function fontDown(){
+    fontSize -= 2;
+    document.body.style.fontSize = fontSize + "px";
+}
+
+function toggleDark(){
+    document.body.classList.toggle("darkMode");
+}
+
+function speakPage(){
+    let text = document.body.innerText;
+
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "ar";
+    speech.rate = 1;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    speechSynthesis.cancel(); // مهم عشان ما يتكرر الصوت
+    speechSynthesis.speak(speech);
+}
+
+/* ================= AUTH ================= */
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let loggedUser = localStorage.getItem("loggedUser");
+
+function showSignup(){
+    loginPage.style.display="none";
+    signupPage.style.display="flex";
+}
+
+function showLogin(){
+    signupPage.style.display="none";
+    loginPage.style.display="flex";
+}
+
+function signup(){
+    users.push({u:signupUser.value,p:signupPass.value,a:signupAge.value});
+    localStorage.setItem("users",JSON.stringify(users));
+    alert("تم إنشاء الحساب");
+    showLogin();
+}
+
+function login(){
+    let ok = users.find(x=>x.u===loginUser.value && x.p===loginPass.value);
+
+    if(ok){
+        localStorage.setItem("loggedUser",ok.u);
+        startApp(ok.u);
+    }else{
+        alert("خطأ");
+    }
+}
+
+function enterAsGuest(){
+    startApp("زائر");
+}
+
+function startApp(name){
+    loginPage.style.display="none";
+    signupPage.style.display="none";
+    app.style.display="block";
+    username.innerText=name;
+}
+
+/* ================= DATA ================= */
+
+let surplus = 0;
+let need = 0;
+
+function addData(){
+
+    let name=document.getElementById("name").value;
+    let type=document.getElementById("type").value;
+    let item=document.getElementById("item").value;
+
+    if(!name||!item){
+        alert("عبّي البيانات");
+        return;
+    }
+
+    if(type==="فائض") surplus++;
+    else need++;
+
+    updateStats();
+
+    let div=document.createElement("div");
+    div.className="card";
+    div.dataset.type=type;
+
+    div.innerHTML=`
+        <h4>${name}</h4>
+        <p>${type}</p>
+        <p>${item}</p>
+        <button onclick="this.parentElement.remove()">حذف</button>
+    `;
+
+    dataList.appendChild(div);
+}
+
+function updateStats(){
+    stats.innerText=`فائض: ${surplus} | حاجة: ${need}`;
+}
+
+function filterData(type){
+    document.querySelectorAll("#dataList .card").forEach(c=>{
+        c.style.display=(type==="all"||c.dataset.type===type)?"block":"none";
+    });
+}
+
+/* ================= NAV ================= */
+
+function showPage(id){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function logout(){
+    localStorage.removeItem("loggedUser");
+    location.reload();
+}
+
+if(loggedUser){
+    startApp(loggedUser);
+}
+
+function sendRating(){
+    let rate = document.getElementById("rateValue").value;
+    let msg = document.getElementById("rateMessage").value;
+
+    if(!msg){
+        alert("اكتب رسالة التقييم");
+        return;
+    }
+
+    document.getElementById("rateResult").innerText =
+        "تم إرسال التقييم: " + rate;
+
+    document.getElementById("rateMessage").value = "";
+}
+
+</script>
+
+</body>
+</html>
